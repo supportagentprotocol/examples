@@ -1,0 +1,30 @@
+{
+  "osap_version": "1.0",
+  "agent_id": "contoso.foundry-orders-sre",
+  "agent_name": "foundry-orders-sre",
+  "vendor": "Microsoft Foundry (Contoso)",
+  "provider": "microsoft_foundry",
+  "agent_version": "1.0.0",
+  "endpoint": "https://contoso-foundry.services.ai.azure.com/api/projects/orders-prod",
+  "auth_mode": "entra_federated",
+  "oidc_identity": {
+    "issuer": "https://login.microsoftonline.com/00000000-0000-0000-0000-000000000000/v2.0",
+    "subject": "00000000-0000-0000-0000-000000000011",
+    "audience": "api://osap-control-plane"
+  },
+  "write_posture": "zero_direct_write",
+  "data_residency": "global",
+  "conformance_level": 2,
+  "specialty": "Orders API latency & SQL connection pool drift diagnostics.",
+  "allowed_resources": [
+    "orders-*"
+  ],
+  "capabilities": [
+    "apps.diff_env_config",
+    "apps.probe_health",
+    "apps.update_env_vars"
+  ],
+  "supports_kill_switch": true,
+  "supports_continuity_capsule": false,
+  "manifest_fingerprint": "bdaf741f6d065704fe172b39a29971871af635082d1dd4b5095e982d5cd48343"
+}

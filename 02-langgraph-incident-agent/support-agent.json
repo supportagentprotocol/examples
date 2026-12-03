@@ -1,0 +1,25 @@
+{
+  "osap_version": "1.0",
+  "agent_id": "contoso.langgraph-checkout-sre",
+  "agent_name": "langgraph-checkout-sre",
+  "vendor": "Contoso Internal Platform (LangGraph)",
+  "provider": "a2a_v1",
+  "agent_version": "1.0.0",
+  "endpoint": "https://langgraph-sre.contoso.com/a2a",
+  "auth_mode": "per_agent_hmac",
+  "write_posture": "zero_direct_write",
+  "data_residency": "eu",
+  "conformance_level": 3,
+  "specialty": "Checkout microservice incident triage with Continuity Capsule BCDR support.",
+  "allowed_resources": [
+    "checkout-*"
+  ],
+  "capabilities": [
+    "apps.probe_health",
+    "apps.inspect_revisions",
+    "apps.restart_revision"
+  ],
+  "supports_kill_switch": true,
+  "supports_continuity_capsule": true,
+  "manifest_fingerprint": "3a14638c817ac01c621551c6c00f5cf293c63bbf1df674fcb31190ff839a700b"
+}

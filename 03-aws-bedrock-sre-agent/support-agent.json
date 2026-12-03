@@ -1,0 +1,24 @@
+{
+  "osap_version": "1.0",
+  "agent_id": "contoso.bedrock-ecs-sre",
+  "agent_name": "bedrock-ecs-sre",
+  "vendor": "AWS Bedrock (Contoso)",
+  "provider": "aws_bedrock_agent",
+  "agent_version": "1.0.0",
+  "endpoint": "https://bedrock-agent-runtime.us-east-1.amazonaws.com",
+  "auth_mode": "aws_sts_web_identity",
+  "write_posture": "zero_direct_write",
+  "data_residency": "us",
+  "conformance_level": 2,
+  "specialty": "Amazon ECS task exhaustion & service scaling proposals.",
+  "allowed_resources": [
+    "ecs-orders-*"
+  ],
+  "capabilities": [
+    "aws.ecs.inspect_service",
+    "aws.ecs.scale_service"
+  ],
+  "supports_kill_switch": true,
+  "supports_continuity_capsule": false,
+  "manifest_fingerprint": "75d07635696e21a65114e37b8cd52e43c2f925f71b63fbf5a3d162e2421c2f3b"
+}

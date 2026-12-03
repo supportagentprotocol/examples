@@ -1,0 +1,19 @@
+services:
+  osap-sidecar:
+    image: python:3.12-slim
+    working_dir: /app
+    volumes:
+      - ../../python-sdk:/app:ro
+    command: python -m osap_sdk.sidecar
+    environment:
+      OSAP_BIND_HOST: "0.0.0.0"
+      OSAP_BIND_PORT: "8099"
+      OSAP_AGENT_ID: "contoso.thirdparty-sre-bot"
+      OSAP_AGENT_NAME: "thirdparty-sre-bot"
+      OSAP_VENDOR: "Third-Party AI SRE"
+      OSAP_ENDPOINT: "https://sre-bot.contoso.com"
+      OSAP_ALLOWED_RESOURCES: "orders-*,checkout-*"
+      OSAP_CAPABILITIES: "apps.probe_health,apps.restart_revision"
+      OSAP_CONTAIN_SECRET: "${OSAP_CONTAIN_SECRET:?Set OSAP_CONTAIN_SECRET}"
+    ports:
+      - "127.0.0.1:8099:8099"

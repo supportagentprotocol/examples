@@ -1,0 +1,23 @@
+name: Run All OSAP Examples
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run standalone sample scripts
+        run: |
+          python 01-foundry-sre-agent/foundry_osap_agent.py --dry-run
+          python 02-langgraph-incident-agent/langgraph_osap_agent.py
+          python 03-aws-bedrock-sre-agent/bedrock_action_group.py
