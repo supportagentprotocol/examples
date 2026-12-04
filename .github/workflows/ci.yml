@@ -16,8 +16,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Run standalone sample scripts
+      - name: Run all 5 standalone sample scripts (Python + Node.js)
         run: |
           python 01-foundry-sre-agent/foundry_osap_agent.py --dry-run
           python 02-langgraph-incident-agent/langgraph_osap_agent.py
           python 03-aws-bedrock-sre-agent/bedrock_action_group.py
+          python 04-third-party-webhook-sidecar/run_sidecar_demo.py
+          python 05-multi-agent-split-brain-sandbox/run_sandbox.py
+          node 05-multi-agent-split-brain-sandbox/run_sandbox.mjs

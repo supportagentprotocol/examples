@@ -1,14 +1,33 @@
 #!/usr/bin/env node
 /**
- * Sample 05 (Node.js 20): Real HTTP OSAP v1.0 Control Plane + @supportagentprotocol/sdk Client.
+ * Sample 05 (Node.js 20): Self-Contained Real HTTP OSAP v1.0 Control Plane + Per-Agent Signed Client.
  */
 import http from "node:http";
 import crypto from "node:crypto";
 import assert from "node:assert/strict";
-import { OSAPClient } from "../../typescript-sdk/dist/index.mjs";
 
 const SECRETS = { "checkout-sre": "ts-secret-a" };
 let contained = false;
+
+async function signedPost(baseUrl, path, agentKey, secret, payload) {
+  const raw = JSON.stringify(payload);
+  const ts = String(Math.floor(Date.now() / 1000));
+  const nonce = crypto.randomBytes(12).toString("hex");
+  const sig = crypto.createHmac("sha256", secret).update(`${ts}.${raw}`, "utf8").digest("hex");
+  const resp = await fetch(`${baseUrl}${path}`, {
+    method: "POST",
+    redirect: "error",
+    headers: {
+      "Content-Type": "application/json",
+      "X-OSAP-Agent": agentKey,
+      "X-OSAP-Timestamp": ts,
+      "X-OSAP-Nonce": nonce,
+      "X-OSAP-Signature": `sha256=${sig}`,
+    },
+    body: raw,
+  });
+  return { status: resp.status, body: await resp.json() };
+}
 
 const server = http.createServer((req, res) => {
   const chunks = [];
@@ -16,9 +35,9 @@ const server = http.createServer((req, res) => {
   req.on("end", () => {
     const raw = Buffer.concat(chunks).toString("utf8");
     const body = JSON.parse(raw || "{}");
-    const ag = String(req.headers["x-casezero-agent"] || "");
-    const ts = String(req.headers["x-casezero-timestamp"] || "");
-    const sig = String(req.headers["x-casezero-signature"] || "").replace(/^sha256=/, "");
+    const ag = String(req.headers["x-osap-agent"] || "");
+    const ts = String(req.headers["x-osap-timestamp"] || "");
+    const sig = String(req.headers["x-osap-signature"] || "").replace(/^sha256=/, "");
     const sec = SECRETS[ag] || "";
     const expected = sec ? crypto.createHmac("sha256", sec).update(`${ts}.${raw}`, "utf8").digest("hex") : "";
     if (!sec || sig !== expected) {
@@ -44,40 +63,43 @@ const server = http.createServer((req, res) => {
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const { port } = server.address();
 try {
-  const client = new OSAPClient({
-    baseUrl: `http://127.0.0.1:${port}`,
-    tenantId: "t1",
-    agentKey: "checkout-sre",
-    hmacSecret: "ts-secret-a",
-  });
+  const base = `http://127.0.0.1:${port}`;
 
-  // 1. Raw CLI blocked
-  await assert.rejects(
-    () => client.proposeAction({ capability: "kubectl delete pod checkout-0", targetResource: "checkout-api", rationale: "reset", rollbackPlan: "none" }),
-    /RAW_SHELL_FORBIDDEN/,
-  );
+  const r1 = await signedPost(base, "/osap/v1/t1/actions/propose", "checkout-sre", "ts-secret-a", {
+    agent_key: "checkout-sre",
+    capability: "kubectl delete pod checkout-0",
+    target_resource: "checkout-api",
+    rationale: "reset",
+    rollback_plan: "none",
+  });
+  assert.equal(r1.status, 403);
+  assert.equal(r1.body.error, "RAW_SHELL_FORBIDDEN");
   console.log("1) Node.js raw CLI attempt blocked -> 403 RAW_SHELL_FORBIDDEN");
 
-  // 2. Valid bounded proposal -> pending_approval (no self-approval)
-  const prop = await client.proposeAction({
+  const r2 = await signedPost(base, "/osap/v1/t1/actions/propose", "checkout-sre", "ts-secret-a", {
+    agent_key: "checkout-sre",
     capability: "apps.restart_revision",
-    targetResource: "checkout-api",
+    target_resource: "checkout-api",
     arguments: { app_name: "checkout-api" },
     rationale: "HTTP 503 confirmed by live probe.",
-    rollbackPlan: "Shift traffic to prior healthy revision.",
+    rollback_plan: "Shift traffic to prior healthy revision.",
   });
-  assert.equal(prop.status, "pending_approval");
-  assert.equal(prop.self_approval_permitted, false);
-  console.log(`2) Node.js bounded proposal accepted -> status=${prop.status} self_approval=${prop.self_approval_permitted}`);
+  assert.equal(r2.status, 200);
+  assert.equal(r2.body.status, "pending_approval");
+  assert.equal(r2.body.self_approval_permitted, false);
+  console.log(`2) Node.js bounded proposal accepted -> status=${r2.body.status} self_approval=${r2.body.self_approval_permitted}`);
 
-  // 3. Kill-switch halts client immediately
   contained = true;
-  await assert.rejects(
-    () => client.proposeAction({ capability: "apps.restart_revision", targetResource: "checkout-api", rationale: "retry", rollbackPlan: "n/a" }),
-    /CONTAINED/,
-  );
-  assert.equal(client.contained, true);
-  console.log("3) Kill-switch halted Node.js OSAPClient immediately (client.contained=true)");
+  const r3 = await signedPost(base, "/osap/v1/t1/actions/propose", "checkout-sre", "ts-secret-a", {
+    agent_key: "checkout-sre",
+    capability: "apps.restart_revision",
+    target_resource: "checkout-api",
+    rationale: "retry",
+    rollback_plan: "n/a",
+  });
+  assert.equal(r3.status, 403);
+  assert.equal(r3.body.error, "CONTAINED");
+  console.log("3) Kill-switch halted Node.js agent immediately -> 403 CONTAINED");
 } finally {
   server.close();
 }

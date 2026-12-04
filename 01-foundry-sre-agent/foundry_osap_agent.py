@@ -44,13 +44,13 @@ def main() -> None:
     tid = os.environ["OSAP_TENANT_ID"]
     token = os.environ["OSAP_OIDC_TOKEN"]
     req = urllib.request.Request(
-        f"{base}/agent-api/{tid}/actions/propose",
+        f"{base}/osap/v1/{tid}/actions/propose",
         data=json.dumps(proposal).encode("utf-8"),
         method="POST",
         headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {token}",
-            "X-CaseZero-Agent": proposal["agent_key"],
+            "X-OSAP-Agent": proposal["agent_key"],
         },
     )
     with urllib.request.urlopen(req, timeout=30) as resp:
