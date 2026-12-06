@@ -37,7 +37,7 @@ def node_propose_or_yield(state: AgentState, simulated_control_plane_status: int
             "capsule_id": "cap_lg_001",
             "case_reference": state.case_reference,
             "from_agent_key": state.agent_key,
-            "to_agent_key": "casezero.backup-sre",
+            "to_agent_key": "contoso.backup-sre",
             "resource_key": state.resource,
             "fence_version_issued": 2,
             "trigger_reason": "kill_switch_containment",

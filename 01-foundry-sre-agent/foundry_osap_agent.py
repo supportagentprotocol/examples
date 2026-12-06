@@ -37,7 +37,7 @@ def main() -> None:
     if args.dry_run or not os.getenv("OSAP_BASE_URL"):
         print("OSAP Level 2 Propose-Only Payload (Microsoft Foundry -> Control Plane):")
         print(json.dumps(proposal, indent=2))
-        print("Result: Ready for ContinuityGrid single-writer lock + Human Step-Up OBO approval (self_approval_permitted=false).")
+        print("Result: Ready for OSAP single-writer lease + human approval (self_approval_permitted=false).")
         return
 
     base = os.environ["OSAP_BASE_URL"].rstrip("/")

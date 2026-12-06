@@ -84,7 +84,7 @@ class MockOSAPControlPlane(BaseHTTPRequestHandler):
                 "case_reference": "INC-SANDBOX-1",
                 "service": "orders-api",
                 "state": "handoff_pending",
-                "trustshield_redactions": 2,
+                "egress_redactions": 2,
                 "governance_rules": {"write_posture": "zero_direct_write"},
             })
             return
@@ -168,7 +168,7 @@ def main() -> None:
 
         sc, hctx = _signed_request(base, "GET", "/osap/v1/t1/cases/INC-SANDBOX-1/context", "rogue-bot", "secret-agent-b")
         assert sc == 200 and hctx["handover_type"] == "osap.case_context.v1"
-        print(f"7) Backup agent pulled redacted handover context -> HTTP {sc} {hctx['handover_type']} (redactions={hctx['trustshield_redactions']})")
+        print(f"7) Backup agent pulled redacted handover context -> HTTP {sc} {hctx['handover_type']} (redactions={hctx['egress_redactions']})")
     finally:
         srv.shutdown()
 
