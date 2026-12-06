@@ -24,7 +24,7 @@ def lambda_handler(event: dict, context=None) -> dict:
         "target_resource": target,
         "arguments": {"desired_count": int(params.get("desired_count") or 4)},
         "rationale": str(params.get("rationale") or "ECS service CPU > 95% for 5m."),
-        "rollback_plan": "Restore previous ECS desired_count via deterministic rollback token.",
+        "rollback_plan": "Restore previous ECS desired_count if error rate rises.",
         "self_approval_permitted": False,
     }
     return {

@@ -19,7 +19,7 @@ def build_foundry_osap_proposal(case_reference: str, target_resource: str) -> di
             "env_vars": {"SQL_MAX_POOL_SIZE": "200", "HEALTH_STATE": "healthy"},
         },
         "rationale": "Read-only env diff confirmed SQL_MAX_POOL_SIZE drifted from 200 to 5 causing HTTP 503 pool exhaustion.",
-        "rollback_plan": "Restore previous revision via deterministic runner system.rollback token if 5xx > 1%.",
+        "rollback_plan": "Restore previous revision configuration if HTTP 5xx > 1%.",
         "case_reference": case_reference,
         "stop_conditions": ["Stop immediately if HTTP 5xx exceeds 2% after env restore"],
         "idempotency_key": secrets.token_hex(16),
